@@ -1,5 +1,5 @@
-@startuml 08-sequence-customer-service
-title customer-service - Diagrama de secuencia
+@startuml 08-sequence-ms-customer
+title ms-customer - Diagrama de secuencia
 
 skinparam shadowing false
 skinparam sequenceMessageAlign center
@@ -131,5 +131,14 @@ else existe
   Controller -> Controller : RxJava3Adapter.singleToMono(...)
   Controller --> User : 200 OK + Customer\nX-Correlation-ID: {id}
 end
+
+
+== Parte III: trazabilidad y seguridad ==
+
+note over User, Correlation
+  El Gateway valida el JWT de Keycloak antes de enrutar.
+  customer_id del token se propaga como X-Customer-Id.
+  Todas las respuestas conservan X-Correlation-ID.
+end note
 
 @enduml
