@@ -1,5 +1,5 @@
-@startuml 04-class-customer-service
-title customer-service - Diagrama de clases (hexagonal)
+@startuml 04-class-ms-customer
+title ms-customer - Diagrama de clases (hexagonal)
 
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -120,8 +120,8 @@ Customer --> CustomerStatus
 
 note bottom of CustomerCommandService
   DELETE es una baja logica (deactivate):
-  evita productos huerfanos en account-service
-  y credit-service.
+  evita productos huerfanos en ms-account
+  y ms-credit.
 end note
 
 note bottom of CustomerRepositoryPort

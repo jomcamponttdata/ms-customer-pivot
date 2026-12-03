@@ -1,0 +1,98 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: customer-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-service
+  labels:
+    app: customer-service
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: customer-service
+  template:
+    metadata:
+      labels:
+        app: customer-service
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/address: http://vault.default.svc:8200
+        vault.hashicorp.com/agent-image: hashicorp/vault:1.18.3
+        vault.hashicorp.com/role: REPLACE_ROLE
+        vault.hashicorp.com/agent-inject-secret-env: secret/data/banking/customer-service/config
+        vault.hashicorp.com/agent-inject-file-env: env
+        vault.hashicorp.com/agent-inject-template-env: |
+          {{- with secret "secret/data/banking/customer-service/config" -}}
+          {{- range $key, $value := .Data.data }}
+          {{ $key }}={{ $value }}
+          {{- end }}
+          {{- end }}
+    spec:
+      serviceAccountName: customer-service
+      containers:
+        - name: customer-service
+          image: REPLACE_ME
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args: ["set -a; if [ -f /vault/secrets/env ]; then . /vault/secrets/env; fi; set +a; exec java $JAVA_OPTS -jar /app/app.jar"]
+          ports:
+            - name: http
+              containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: customer-service-config
+                optional: true
+          env:
+            - name: CONFIG_SERVER_URL
+              value: "http://config-server:8888"
+            - name: EUREKA_SERVER_URL
+              value: "http://eureka-server:8761/eureka/"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "banking-kafka:9092"
+            - name: CUSTOMER_R2DBC_URL
+              value: "r2dbc:postgresql://postgres:5432/customer_db"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-service
+  labels:
+    app: customer-service
+spec:
+  type: ClusterIP
+  selector:
+    app: customer-service
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http

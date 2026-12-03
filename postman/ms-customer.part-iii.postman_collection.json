@@ -1,0 +1,75 @@
+{
+  "info": {
+    "_postman_id": "1eea1701-0a7f-4e4b-8a33-a8563cd64848",
+    "name": "ms-customer - Part III",
+    "description": "Parte III requests routed through API Gateway with Keycloak Bearer authentication from the Banking Local environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Create customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Customer created', () => pm.response.to.have.status(201));",
+              "pm.environment.set('p3CustomerId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/customers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "customers"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerType\": \"PERSONAL\",\n  \"customerProfile\": \"VIP\",\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"06708331\",\n  \"name\": \"Part III Test\",\n  \"email\": \"gateway06708331@example.com\",\n  \"phone\": \"999888777\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
+}
